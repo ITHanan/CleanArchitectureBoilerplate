@@ -1,0 +1,41 @@
+﻿using AutoMapper;
+using CA.ApplicationLayer.DTOs;
+using CA.ApplicationLayer.Features.TodoItems.Queries;
+using CA.ApplicationLayer.Interfaces;
+using CA.DomainLayer;
+using CA.DomainLayer.Models;
+using MediatR;
+using System.Collections.Generic;
+using System.Linq;
+public class GetAllTodosQueryHandler : IRequestHandler<GetAllTodosQuery, OperationResult<List<TodoItemDto>>> 
+{
+    private readonly IGenericRepository<TodoItem> _todoRepository;
+    private readonly IMapper _mapper; 
+
+    public GetAllTodosQueryHandler(IGenericRepository<TodoItem> todoRepository,IMapper mapper)
+    {
+        _todoRepository = todoRepository;
+        _mapper = mapper;
+    }
+
+    public async Task<OperationResult<List<TodoItemDto>>> Handle(GetAllTodosQuery request, CancellationToken cancellationToken)
+    {
+        var repoResult = await _todoRepository.GetAllAsync();
+
+       
+        if (repoResult.IsSuccess)
+        {
+           
+            var todoList = repoResult.Data.ToList();
+
+            var todoDtos = _mapper.Map<List<TodoItemDto>>(todoList);
+
+            return OperationResult<List<TodoItemDto>>.Success(todoDtos);
+        }
+        else
+        {
+           
+            return OperationResult<List<TodoItemDto>>.Failure(repoResult.ErrorMessage);
+        }
+    }
+}
